@@ -62,6 +62,10 @@ const SITE_PHOTOS: Record<string, string> = {
   "Salman Al Farsi Mosque": "",
   "Uhud Martyrs Square": "/site-images/uhud-martyrs-square.png",
   "Uhud Battle Site": "/site-images/uhud-battle-site.png",
+  "Imam Muhammad ibn Abd al-Wahhab Mosque": "",
+  "Ibrahim Al Khaleel Masjid": "",
+  "Al-Ibrahimi Mosque": "",
+  "Umayyad Mosque": "",
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
