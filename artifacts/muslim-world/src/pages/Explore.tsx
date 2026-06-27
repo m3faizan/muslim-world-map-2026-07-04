@@ -56,15 +56,36 @@ function getCategoryMeta(raw: string) {
 
 const iconCache: Record<string, L.DivIcon> = {};
 
-function makeMarkerIcon(iconUrl: string, color: string, featured: boolean, darkIcon = false, label = "") {
-  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}`;
+function makeMarkerIcon(
+  iconUrl: string,
+  color: string,
+  featured: boolean,
+  darkIcon = false,
+  label = "",
+  lightMap = false,
+) {
+  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}-${lightMap}`;
   if (iconCache[key]) return iconCache[key];
 
   const size = 22;
   const imgPad = Math.round(size * 0.22);
   const imgSize = size - imgPad * 2;
-  const imgFilter = darkIcon ? "brightness(0)" : "brightness(0) invert(1)";
-  const border = darkIcon ? "2px solid rgba(0,0,0,0.25)" : "2px solid rgba(255,255,255,0.35)";
+  // On light map: use dark icons / borders; on dark map: use white icons / borders
+  const imgFilter = lightMap
+    ? "brightness(0)"
+    : darkIcon
+      ? "brightness(0)"
+      : "brightness(0) invert(1)";
+  const border = lightMap
+    ? "2px solid rgba(0,0,0,0.25)"
+    : darkIcon
+      ? "2px solid rgba(0,0,0,0.25)"
+      : "2px solid rgba(255,255,255,0.35)";
+  const labelColor = lightMap ? "#1a1a1a" : "#ffffff";
+  const labelShadow = lightMap
+    ? "0 1px 2px rgba(255,255,255,0.9),0 0 4px rgba(255,255,255,0.8)"
+    : "0 1px 4px rgba(0,0,0,0.9),0 0 8px rgba(0,0,0,0.8)";
+  const featureRing = lightMap ? "0 0 0 3px rgba(255,255,255,0.4)" : "0 0 0 3px rgba(0,0,0,0.3)";
 
   const labelHtml = label
     ? `<div style="
@@ -73,11 +94,11 @@ function makeMarkerIcon(iconUrl: string, color: string, featured: boolean, darkI
         left:50%;
         transform:translateX(-50%);
         white-space:nowrap;
-        color:#ffffff;
+        color:${labelColor};
         font-size:11px;
         font-weight:700;
         font-family:'IBM Plex Mono',monospace;
-        text-shadow:0 1px 4px rgba(0,0,0,0.9),0 0 8px rgba(0,0,0,0.8);
+        text-shadow:${labelShadow};
         pointer-events:none;
       ">${label}</div>`
     : "";
@@ -90,7 +111,7 @@ function makeMarkerIcon(iconUrl: string, color: string, featured: boolean, darkI
           background:${color};
           border-radius:50%;
           border:${border};
-          box-shadow:0 2px 10px rgba(0,0,0,0.55)${featured ? ",0 0 0 3px rgba(0,0,0,0.3)" : ""};
+          box-shadow:0 2px 10px rgba(0,0,0,0.35)${featured ? "," + featureRing : ""};
           display:flex;align-items:center;justify-content:center;
           overflow:hidden;
         ">
@@ -268,16 +289,16 @@ export default function Explore() {
                 const label = shouldShowLabel(site) ? site.name : "";
                 return (
                   <Marker
-                    key={site.id}
+                    key={`${site.id}-${mapDark ? "dark" : "light"}`}
                     position={[site.latitude, site.longitude]}
-                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label)}
+                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label, !mapDark)}
                     eventHandlers={{ click: () => navigate(`/site/${site.id}`) }}
                   >
                     <Tooltip
                       direction="top"
                       offset={[0, -8]}
                       opacity={1}
-                      className="explore-tooltip"
+                      className={mapDark ? "explore-tooltip" : "explore-tooltip-light"}
                     >
                       <div className="text-center min-w-[120px]">
                         <p className="font-semibold text-sm text-foreground leading-tight">{site.name}</p>

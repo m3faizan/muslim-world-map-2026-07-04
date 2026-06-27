@@ -243,6 +243,21 @@
   border-top-color: hsl(43 74% 55% / 0.25) !important;
 }
 
+/* Tooltip card — light map variant */
+.explore-tooltip-light.leaflet-tooltip {
+  background: hsl(0 0% 100% / 0.97) !important;
+  border: 1px solid hsl(215 20% 80% / 0.5) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15) !important;
+  color: hsl(215 20% 20%) !important;
+  white-space: normal !important;
+  max-width: 200px;
+}
+.explore-tooltip-light.leaflet-tooltip::before {
+  border-top-color: hsl(215 20% 80% / 0.5) !important;
+}
+
 /* Zoom controls */
 .explore-map .leaflet-control-zoom a {
   background: hsl(215 28% 10% / 0.9) !important;
