@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useListSites, useListSitesByRegion, useListFeaturedSites } from "@workspace/api-client-react";
-import { MapPin, Map, ChevronRight, Star, Layers, PanelRightClose, PanelRightOpen, Type } from "lucide-react";
+import { MapPin, Map, ChevronRight, Star, Layers, PanelRightClose, PanelRightOpen, Type, Moon, Sun } from "lucide-react";
 import { MapContainer, TileLayer, Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -138,6 +138,7 @@ export default function Explore() {
   const [showFeatured, setShowFeatured] = useState(false);
   const [zoom, setZoom] = useState(3);
   const [labelsOn, setLabelsOn] = useState(true);
+  const [mapDark, setMapDark] = useState(true);
 
   const { data: sites = [], isLoading } = useListSites();
   const { data: regions = [] } = useListSitesByRegion();
@@ -206,6 +207,17 @@ export default function Explore() {
             <Type className="w-4 h-4" />
           </button>
           <button
+            onClick={() => setMapDark(!mapDark)}
+            title={mapDark ? "Switch to light map" : "Switch to dark map"}
+            className={`p-2 rounded-lg border transition-colors ${
+              mapDark
+                ? "bg-card border-border text-muted-foreground hover:text-foreground"
+                : "bg-primary/10 border-primary/40 text-primary"
+            }`}
+          >
+            {mapDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+          <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Hide panel" : "Show panel"}
             className="p-2 rounded-lg bg-card border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
@@ -236,11 +248,13 @@ export default function Explore() {
               zoomControl={false}
               maxBounds={[[-90, -180], [90, 180]]}
               maxBoundsViscosity={1.0}
-              style={{ height: "100%", width: "100%", background: "#0d1117" }}
+              style={{ height: "100%", width: "100%", background: mapDark ? "#0d1117" : "#f5f5f5" }}
               className="explore-map"
             >
               <TileLayer
-                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                url={mapDark
+                  ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                  : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"}
                 attribution='&copy; <a href="https://carto.com/">CARTO</a>'
                 subdomains="abcd"
                 maxZoom={19}
