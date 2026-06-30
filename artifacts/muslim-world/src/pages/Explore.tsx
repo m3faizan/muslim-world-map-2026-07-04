@@ -64,11 +64,13 @@ function makeMarkerIcon(
   label = "",
   lightMap = false,
   labelOffset: "bottom" | "top" | "left" | "right" = "bottom",
+  zoom = 3,
 ) {
-  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}-${lightMap}-${labelOffset}`;
+  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}-${lightMap}-${labelOffset}-${zoom}`;
   if (iconCache[key]) return iconCache[key];
 
-  const size = 22;
+  // Scale pin size with zoom to reduce crowding at low zoom
+  const size = zoom >= 10 ? 22 : zoom >= 8 ? 20 : zoom >= 6 ? 18 : zoom >= 4 ? 16 : 14;
   const imgPad = Math.round(size * 0.22);
   const imgSize = size - imgPad * 2;
   // On light map: use dark icons / borders; on dark map: use white icons / borders
@@ -307,7 +309,7 @@ export default function Explore() {
                   <Marker
                     key={`${site.id}-${mapDark ? "dark" : "light"}`}
                     position={[site.latitude, site.longitude]}
-                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label, !mapDark, getLabelOffset(site.id))}
+                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label, !mapDark, getLabelOffset(site.id), zoom)}
                     eventHandlers={{ click: () => navigate(`/site/${site.id}`) }}
                   >
                     <Tooltip
