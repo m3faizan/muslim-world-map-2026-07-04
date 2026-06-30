@@ -63,8 +63,9 @@ function makeMarkerIcon(
   darkIcon = false,
   label = "",
   lightMap = false,
+  labelOffset: "bottom" | "top" | "left" | "right" = "bottom",
 ) {
-  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}-${lightMap}`;
+  const key = `${iconUrl}-${color}-${featured}-${darkIcon}-${label}-${lightMap}-${labelOffset}`;
   if (iconCache[key]) return iconCache[key];
 
   const size = 22;
@@ -87,12 +88,20 @@ function makeMarkerIcon(
     : "0 1px 4px rgba(0,0,0,0.9),0 0 8px rgba(0,0,0,0.8)";
   const featureRing = lightMap ? "0 0 0 3px rgba(255,255,255,0.4)" : "0 0 0 3px rgba(0,0,0,0.3)";
 
+  // Position label at different sides so dense clusters don't all overlap
+  const labelStyle =
+    labelOffset === "top"
+      ? `bottom:${size + 2}px;left:50%;transform:translateX(-50%);`
+      : labelOffset === "left"
+        ? `top:50%;right:${size + 4}px;transform:translateY(-50%);text-align:right;`
+        : labelOffset === "right"
+          ? `top:50%;left:${size + 4}px;transform:translateY(-50%);text-align:left;`
+          : `top:${size + 4}px;left:50%;transform:translateX(-50%);`;
+
   const labelHtml = label
     ? `<div style="
         position:absolute;
-        top:${size + 4}px;
-        left:50%;
-        transform:translateX(-50%);
+        ${labelStyle}
         white-space:nowrap;
         color:${labelColor};
         font-size:11px;
@@ -135,6 +144,13 @@ function makeMarkerIcon(
 function ZoomTracker({ onZoom }: { onZoom: (z: number) => void }) {
   useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
   return null;
+}
+
+/** Deterministic label-offset per site so dense clusters fan out.
+ *  Uses site-id hashing to pick one of 4 directions. */
+function getLabelOffset(siteId: number): "bottom" | "top" | "left" | "right" {
+  const directions: ("bottom" | "top" | "left" | "right")[] = ["bottom", "top", "left", "right"];
+  return directions[siteId % 4];
 }
 
 function FlyToRegion({ region, sites }: { region: string | null; sites: Site[] }) {
@@ -291,7 +307,7 @@ export default function Explore() {
                   <Marker
                     key={`${site.id}-${mapDark ? "dark" : "light"}`}
                     position={[site.latitude, site.longitude]}
-                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label, !mapDark)}
+                    icon={makeMarkerIcon(meta.icon, meta.color, site.isFeatured, meta.darkIcon, label, !mapDark, getLabelOffset(site.id))}
                     eventHandlers={{ click: () => navigate(`/site/${site.id}`) }}
                   >
                     <Tooltip
