@@ -301,13 +301,13 @@ export default function Explore() {
                       className={mapDark ? "explore-tooltip" : "explore-tooltip-light"}
                     >
                       <div className="text-center min-w-[120px]">
-                        <p className="font-semibold text-sm text-foreground leading-tight">{site.name}</p>
-                        <p className="font-arabic text-xs text-primary/70 mt-0.5" dir="rtl">{site.arabicName}</p>
-                        <div className="flex items-center justify-center gap-1 text-xs text-muted-foreground mt-1">
+                        <p className={`font-semibold text-sm leading-tight ${mapDark ? "text-foreground" : "text-gray-900"}`}>{site.name}</p>
+                        <p className={`font-arabic text-xs mt-0.5 ${mapDark ? "text-primary/70" : "text-green-700"}`} dir="rtl">{site.arabicName}</p>
+                        <div className={`flex items-center justify-center gap-1 text-xs mt-1 ${mapDark ? "text-muted-foreground" : "text-gray-600"}`}>
                           <MapPin className="w-3 h-3" />
                           <span>{site.country}</span>
                         </div>
-                        <p className="text-xs text-primary/80 mt-1">Click to explore →</p>
+                        <p className={`text-xs mt-1 ${mapDark ? "text-primary/80" : "text-green-600"}`}>Click to explore →</p>
                       </div>
                     </Tooltip>
                   </Marker>
